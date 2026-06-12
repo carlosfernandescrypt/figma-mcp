@@ -13,6 +13,36 @@ pro frame na Figma.
 - **Embeddings locais** (`multilingual-e5-small`): a doc nunca sai da máquina, sem API key, sem custo por token.
 - **Atualização agendada** via cron rodando o `reindex`.
 
+## Para a equipe — usar o índice pronto (não precisa de Figma)
+
+Quem só vai **consultar** não precisa de token da Figma nem de rodar o plugin —
+só do arquivo de índice (`data/index.json`), que **NÃO** vem no repositório (é
+gerado e contém documentação interna). Pegue o `index.json` com quem mantém o
+índice e:
+
+```bash
+git clone https://github.com/carlosfernandescrypt/figma-mcp.git
+cd figma-mcp
+npm install            # 1a busca baixa o modelo de embedding (~110MB), fica em cache
+npm run build
+
+# coloque o index.json recebido em data/index.json
+mkdir -p data && cp /caminho/do/index.json data/index.json
+
+# registra no Claude Code (escopo user = vale em qualquer projeto).
+# $(pwd) resolve o caminho absoluto da sua cópia automaticamente:
+claude mcp add figma-docs -s user \
+  -e STORE_PATH="$(pwd)/data/index.json" \
+  -- node "$(pwd)/dist/server.js"
+```
+
+Abra uma sessão nova do Claude Code e pergunte algo das docs — a IA chama a
+`buscar_documentacao` sozinha. Quando o índice for atualizado, substitua o
+`data/index.json` e reinicie a sessão.
+
+> ⚠️ **Nunca** commite o `data/index.json` (docs internas) — o repositório é
+> público. Ele já está no `.gitignore`; distribua o índice por canal interno.
+
 ## Pré-requisitos
 
 - Node.js 20+ (testado com 22).
