@@ -1,0 +1,27 @@
+{
+  "name": "figma-docs-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Servidor MCP local que indexa regras de negocio/documentacao do Figma e expoe busca semantica para o Claude Code.",
+  "scripts": {
+    "reindex": "tsx src/reindex.ts",
+    "index:local": "tsx src/index-local.ts",
+    "start": "tsx src/server.ts",
+    "build": "tsc",
+    "serve": "node dist/server.js",
+    "reindex:built": "node dist/reindex.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.29.0",
+    "@xenova/transformers": "^2.17.2",
+    "dotenv": "^16.4.5",
+    "sharp": "^0.34.5",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0"
+  }
+}

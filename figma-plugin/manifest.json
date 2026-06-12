@@ -1,0 +1,13 @@
+{
+  "name": "Docs Extractor (figma-docs-mcp)",
+  "id": "figma-docs-mcp-extractor",
+  "api": "1.0.0",
+  "main": "code.js",
+  "ui": "ui.html",
+  "editorType": ["figma", "dev"],
+  "capabilities": ["inspect"],
+  "networkAccess": {
+    "allowedDomains": ["none"],
+    "reasoning": "O plugin so le o documento e gera um JSON local; nao acessa rede."
+  }
+}

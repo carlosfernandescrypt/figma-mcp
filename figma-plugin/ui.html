@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      body {
+        font: 12px -apple-system, Segoe UI, Roboto, sans-serif;
+        margin: 0;
+        padding: 12px;
+        color: #1e1e1e;
+      }
+      h1 { font-size: 13px; margin: 0 0 4px; }
+      .muted { color: #666; margin: 0 0 10px; }
+      .row { display: flex; gap: 8px; margin-bottom: 10px; }
+      button {
+        flex: 1;
+        padding: 8px;
+        border: 1px solid #d0d0d0;
+        border-radius: 6px;
+        background: #0d99ff;
+        color: #fff;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      button.secondary { background: #fff; color: #0d99ff; }
+      textarea {
+        width: 100%;
+        height: 300px;
+        box-sizing: border-box;
+        font-family: ui-monospace, Menlo, Consolas, monospace;
+        font-size: 11px;
+        border: 1px solid #e0e0e0;
+        border-radius: 6px;
+        padding: 8px;
+        resize: none;
+      }
+      .ok { color: #14ae5c; font-weight: 600; }
+    </style>
+  </head>
+  <body>
+    <h1 id="title">Docs Extractor</h1>
+    <p class="muted" id="count">Lendo documento…</p>
+    <div class="row">
+      <button id="download">Baixar figma-chunks.json</button>
+      <button id="copy" class="secondary">Copiar JSON</button>
+    </div>
+    <p id="status" class="muted"></p>
+    <textarea id="json" readonly></textarea>
+
+    <script>
+      let payload = "";
+      onmessage = (e) => {
+        const msg = e.data.pluginMessage;
+
+        // Erro: mostra na tela em vez de morrer calado.
+        if (msg.error) {
+          document.getElementById("count").textContent = "Erro: " + msg.error;
+          document.getElementById("count").style.color = "#e5484d";
+          return;
+        }
+
+        // Progresso (carregando páginas, lendo…).
+        if (msg.status) {
+          document.getElementById("count").textContent = msg.status;
+          return;
+        }
+
+        // Resultado final.
+        const { count, fileName, json } = msg;
+        payload = json;
+        document.getElementById("title").textContent = fileName;
+        document.getElementById("count").textContent =
+          count + " trecho(s) extraído(s)";
+        document.getElementById("json").value = json;
+      };
+
+      document.getElementById("download").onclick = () => {
+        const blob = new Blob([payload], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "figma-chunks.json";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setStatus("Arquivo gerado (veja seus downloads).");
+      };
+
+      document.getElementById("copy").onclick = async () => {
+        const ta = document.getElementById("json");
+        ta.select();
+        try {
+          await navigator.clipboard.writeText(payload);
+        } catch {
+          document.execCommand("copy"); // fallback
+        }
+        setStatus("JSON copiado pro clipboard.");
+      };
+
+      function setStatus(t) {
+        const el = document.getElementById("status");
+        el.textContent = t;
+        el.className = "ok";
+      }
+    </script>
+  </body>
+</html>
